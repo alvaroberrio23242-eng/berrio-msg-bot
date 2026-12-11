@@ -4,6 +4,7 @@ import os
 from flask import Flask, jsonify, request
 
 from canales import telegram
+from canales import whatsapp as canal_whatsapp
 from core.almacen import Almacen
 from core.clasificador import crear_clasificador
 from core.flujos import INTENCIONES
@@ -11,7 +12,7 @@ from core.limitador import Limitador
 from core.servicio import atender
 
 
-def crear_app(almacen, clasificar, enviar, secreto, limitador=None, notificar=None):
+def crear_app(almacen, clasificar, enviar, secreto, limitador=None, notificar=None, config_whatsapp=None):
     app = Flask(__name__)
     limitador = limitador or Limitador()
 
@@ -30,6 +31,9 @@ def crear_app(almacen, clasificar, enviar, secreto, limitador=None, notificar=No
         if msg and limitador.permitir(msg.usuario_id):
             atender(msg, almacen, clasificar, enviar, notificar)
         return jsonify(ok=True)
+
+    if config_whatsapp:
+        canal_whatsapp.registrar(app, config_whatsapp, almacen, clasificar, limitador, notificar)
 
     return app
 
@@ -55,4 +59,4 @@ def componentes_desde_env(env):
 
 def app_desde_env(env=os.environ):
     almacen, clasificar, enviar, notificar = componentes_desde_env(env)
-    return crear_app(almacen, clasificar, enviar, env.get("TELEGRAM_WEBHOOK_SECRET", ""), notificar=notificar)
+    return crear_app(almacen, clasificar, enviar, env.get("TELEGRAM_WEBHOOK_SECRET", ""), notificar=notificar, config_whatsapp=canal_whatsapp.config_desde_env(env))

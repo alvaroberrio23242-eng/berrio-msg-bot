@@ -9,18 +9,20 @@ Customer-support bot for messaging channels. It greets the customer, classifies 
 - SQLite storage for conversation state and hand-offs. No CRM. `core/almacen.py`
 - Per-user rate limiter. `core/limitador.py`
 - Telegram adapter and Flask webhook protected by a secret header, plus `/health`. `canales/telegram.py`, `app.py`
+- WhatsApp Cloud API adapter: webhook handshake, HMAC-SHA256 signature check on the raw body, text-message parsing and replies. `canales/whatsapp.py`
 - Long-polling runner for local use (no tunnel needed): `run_polling.py`
 - Console chat to try the flows without Telegram: `run_consola.py`
-- 33 pytest tests and GitHub Actions CI.
+- 49 pytest tests and GitHub Actions CI.
 
 ## Not verified yet
 
 - The Telegram adapter is tested with simulated responses only. It has not been run against the real Telegram API.
 - The Gemini fallback is tested with simulated responses only. It has not been run against the real API.
+- The WhatsApp adapter is tested with simulated payloads only. Sending replies has not been run against the real Graph API, and the API version comes from `WHATSAPP_API_VERSION` (there is no default).
 
 ## Planned
 
-- WhatsApp (Meta Cloud API), Facebook and Instagram, through the same core: a new channel only converts its payload to `Mensaje` and sends replies.
+- Facebook and Instagram, through the same core: a new channel only converts its payload to `Mensaje` and sends replies.
 - PostgreSQL for state in production. SQLite on a free host loses its data when the service restarts.
 
 ## Run locally (Windows PowerShell)
