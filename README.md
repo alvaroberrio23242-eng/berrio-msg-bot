@@ -1,17 +1,37 @@
 # berrio-msg-bot
 
-Customer-support bot for messaging channels. Telegram first; WhatsApp, Facebook and Instagram plug in through the same core.
+Customer-support bot for messaging channels. It greets the customer, classifies what they need, asks qualifying questions and hands the conversation off to a person. Telegram is the first channel.
 
-- `core/flujos.py`: rule-based conversation flow (menu, qualify, hand off). Pure function, no network.
-- `core/clasificador.py`: keyword rules first, Gemini only as an optional fallback; its output is restricted to known labels.
-- `core/almacen.py`: SQLite for conversation state and hand-offs. No CRM.
-- `canales/telegram.py`: channel adapter. A new channel only converts its payload to `Mensaje` and sends replies.
+## Implemented
 
-## Run locally
+- Rule-based conversation flow (menu, name, detail, hand-off). Pure function, no network. `core/flujos.py`
+- Intent classifier: keyword rules first, optional Gemini fallback. Any output outside the four known labels is discarded. `core/clasificador.py`
+- SQLite storage for conversation state and hand-offs. No CRM. `core/almacen.py`
+- Per-user rate limiter. `core/limitador.py`
+- Telegram adapter and Flask webhook protected by a secret header, plus `/health`. `canales/telegram.py`, `app.py`
+- Long-polling runner for local use (no tunnel needed): `run_polling.py`
+- Console chat to try the flows without Telegram: `run_consola.py`
+- 33 pytest tests and GitHub Actions CI.
 
-```
-pip install -r requirements-dev.txt
-pytest
-copy .env.example .env   # set TELEGRAM_BOT_TOKEN
-python run_polling.py
-```
+## Not verified yet
+
+- The Telegram adapter is tested with simulated responses only. It has not been run against the real Telegram API.
+- The Gemini fallback is tested with simulated responses only. It has not been run against the real API.
+
+## Planned
+
+- WhatsApp (Meta Cloud API), Facebook and Instagram, through the same core: a new channel only converts its payload to `Mensaje` and sends replies.
+- PostgreSQL for state in production. SQLite on a free host loses its data when the service restarts.
+
+## Run locally (Windows PowerShell)
+
+    python -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+    .\.venv\Scripts\python.exe -m pytest -q
+    .\.venv\Scripts\python.exe run_consola.py
+
+For Telegram, copy `.env.example` to `.env` and set `TELEGRAM_BOT_TOKEN`, then run `run_polling.py`. Never commit `.env`.
+
+## License
+
+MIT
